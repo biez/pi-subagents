@@ -657,7 +657,7 @@ function validateHostCommand(key, params) {
   if (params.provider !== undefined && (typeof params.provider !== "string" || !params.provider.trim() || /[\r\n\u0000]/.test(params.provider) || new TextEncoder().encode(params.provider.trim()).byteLength > 64)) throw new Error("runs.host('" + key + "') provider must be a non-empty single-line string of at most 64 bytes.");
   assertJsonValue(params, "runs.host('" + key + "') params");
   if (hostKeys.has(key) || runFingerprints.has(key)) throw new Error("Workflow key '" + key + "' is already in use.");
-  if (hostKeys.size >= 32) throw new Error("workflowScript supports at most 32 runs.host calls.");
+  if (hostKeys.size >= 1000) throw new Error("workflowScript supports at most 1000 runs.host calls.");
   hostKeys.add(key);
 }
 

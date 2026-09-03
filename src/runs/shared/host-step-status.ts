@@ -17,7 +17,7 @@ export const HOST_STEP_MAX_DETAIL_CHARS = 200;
 export const HOST_STEP_MAX_TARGET_CHARS = 128;
 export const HOST_STEP_MAX_REF_CHARS = 128;
 export const HOST_STEP_MAX_REPORT_PATH_CHARS = 240;
-export const HOST_STEP_MAX_COUNT = 32;
+export const HOST_STEP_MAX_COUNT = 1000;
 
 const HOST_STEP_FIELDS = new Set([
 	"version",

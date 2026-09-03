@@ -170,14 +170,25 @@ describe("scripted workflow runtime", () => {
 		}), /unawaited runs\.host/);
 	});
 
-	it("bounds host command rows", async () => {
-		const calls = Array.from({ length: 33 }, (_, index) => `await runs.host("host-${index}", { kind: "command", command: "true", timeoutMs: 1000 });`).join("\n");
-		await assert.rejects(runWorkflowScript({
+	it("allows 1000 host command rows", async () => {
+		const calls = Array.from({ length: 1000 }, (_, index) => `await runs.host("host-${index}", { kind: "command", command: "true", timeoutMs: 1000 });`).join("\n");
+		const result = await runWorkflowScript({
 			script: `${calls}\nreturn "done";`,
 			async host(key) { return { key, kind: "command", ok: true, state: "passed", exitCode: 0, stdout: "", stderr: "", outputPath: `${key}.log`, durationMs: 1 }; },
 			async launch(key) { return { key, ok: true, output: "unused", artifactPaths: [] }; },
 			async status(key) { return { key, ok: true, output: "unused", artifactPaths: [] }; },
-		}), /at most 32 runs\.host calls/);
+		});
+		assert.equal(result.value, "done");
+	});
+
+	it("bounds host command rows", async () => {
+		const calls = Array.from({ length: 1001 }, (_, index) => `await runs.host("host-${index}", { kind: "command", command: "true", timeoutMs: 1000 });`).join("\n");
+		await assert.rejects(runWorkflowScript({
+			script: `${calls}\nreturn "done";`,
+			async host(key) { return { key, ok: true, state: "passed", exitCode: 0, stdout: "", stderr: "", outputPath: `${key}.log`, durationMs: 1 }; },
+			async launch(key) { return { key, ok: true, output: "unused", artifactPaths: [] }; },
+			async status(key) { return { key, ok: true, output: "unused", artifactPaths: [] }; },
+		}), /at most 1000 runs\.host calls/);
 	});
 
 	it("keeps dynamic workflow keys silent during offline validation", () => {
